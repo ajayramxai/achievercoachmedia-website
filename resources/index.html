@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5JGRWDBW"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free AI guides by Ajay Ram</title><meta name="description" content="Free step-by-step AI guides: tools, setups and tier lists from Ajay Ram&#x27;s AI reels. Search by reel keyword, tool or topic.">
+<link rel="canonical" href="https://achievercoachmedia.com/resources/">
+<meta property="og:type" content="article"><meta property="og:title" content="Free AI guides by Ajay Ram"><meta property="og:description" content="Free step-by-step AI guides: tools, setups and tier lists from Ajay Ram&#x27;s AI reels. Search by reel keyword, tool or topic.">
+<meta property="og:url" content="https://achievercoachmedia.com/resources/"><meta property="og:image" content="https://achievercoachmedia.com/resources/img/omniroute-setup.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@500&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="/resources/resources.css?v=393e8882"></head><body><nav class="rnav"><a href="/" class="home">Achiever Coach Media</a><a href="/resources/" class="cur">Free AI guides</a></nav><main class="hub"><div class="kw">Free · no signup</div>
+<h1>Free AI <em>guides</em></h1>
+<p class="sub">Step-by-step guides from my AI reels on <a href="https://www.instagram.com/ajayram.xai/" target="_blank" rel="noopener">Instagram</a>. Type the keyword from the reel (like ROUTE) or a tool, or pick a topic.</p>
+<div class="find" role="search"><label class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Try ROUTE, Claude, prompts…" autocomplete="off" enterkeyhint="search" aria-label="Search the guides"><kbd>/</kbd></label>
+<div class="chips" id="chips" aria-label="Topics"><button class="chip on" data-t="" data-n="" aria-pressed="true">All <i>1</i></button><button class="chip" data-t="claude" data-n="Claude &amp; coding" aria-pressed="false">Claude &amp; coding <i>1</i></button><button class="chip" data-t="open-source" data-n="Open source" aria-pressed="false">Open source <i>1</i></button></div></div>
+<p class="count" id="count" aria-live="polite">1 guide</p>
+<div class="grid" id="grid"><a class="card" href="/resources/omniroute-setup/" data-s="omniroute-setup" data-k="ROUTE" data-t="Run Claude Code on free models" data-tp="claude open-source"><img src="/resources/img/omniroute-setup.webp" alt="" loading="lazy" width="540" height="675">
+<div class="cb"><span class="ck">Comment “ROUTE”<em>Claude &amp; coding · Open source</em></span><b>Run Claude Code on free models</b><span class="cd">Run Claude Code on free models with OmniRoute: install, connect free providers, launch. Honest numbers included.</span><span class="go">Read the guide →</span></div></a></div>
+<div class="empty" id="empty" hidden><b>No guide for “<span id="eq"></span>” yet.</b><span>DM the topic to <a href="https://www.instagram.com/ajayram.xai/" target="_blank" rel="noopener">@ajayram.xai</a> on Instagram. It might be the next reel.</span></div>
+<button class="moreb" id="moreb" hidden>Show all guides</button>
+<section class="cta"><div><b>Want reels like these for your brand?</b><span>My agency edits short-form video for coaches and founders.</span></div>
+<a class="btn" href="https://calendly.com/ajay-achievercoachmedia/15min" target="_blank" rel="noopener">Book a call</a></section></main><script>
+(()=>{const q=document.getElementById('q'),grid=document.getElementById('grid'),cards=[...grid.children],chips=[...document.querySelectorAll('#chips .chip')],
+count=document.getElementById('count'),empty=document.getElementById('empty'),eq=document.getElementById('eq'),moreb=document.getElementById('moreb'),PAGE=24;
+let idx=null,topic='',expanded=false,loading=null;
+const STOP=new Set(['comment','the','a','an','for','to','of','and','or','reel','reels','guide','guides','free','how','with','in','on','my','your']);
+const norm=s=>(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[“”"'’]/g,'');
+function load(){if(idx)return Promise.resolve(idx);if(!loading)loading=fetch('/resources/search.json').then(r=>r.json()).then(j=>{const m={};j.forEach(e=>m[e.s]={tl:norm(e.tl.join(' ')),tp:norm(e.tp.join(' ')),d:norm(e.d),x:norm(e.x)});return idx=m}).catch(()=>idx={});return loading}
+function score(c,toks){const e=idx&&idx[c.dataset.s],k=norm(c.dataset.k),t=norm(c.dataset.t);let s=0;
+ for(const w of toks){let m=0;if(k===w)m=100;else if(k.startsWith(w))m=60;else if(t.includes(w))m=25;
+  else if(e){if(e.tl.includes(w))m=20;else if(e.tp.includes(w))m=15;else if(e.d.includes(w))m=10;else if(e.x.includes(w))m=4}
+  if(!m)return 0;s+=m}return s}
+function words(){return norm(q.value.trim()).split(/[^a-z0-9.+#]+/).filter(w=>w&&!STOP.has(w))}
+function run(){const toks=words(),raw=q.value.trim();
+ let shown=cards.filter(c=>!topic||c.dataset.tp.split(' ').includes(topic));
+ if(toks.length){const sc=new Map(shown.map(c=>[c,score(c,toks)]));shown=shown.filter(c=>sc.get(c)>0).sort((a,b)=>sc.get(b)-sc.get(a))}
+ (toks.length?shown:cards).forEach(c=>grid.appendChild(c));
+ const vis=new Set(shown);let n=0;cards.forEach(c=>{const on=vis.has(c);c.hidden=!on||(!toks.length&&!expanded&&n>=PAGE);if(on)n++});
+ moreb.hidden=!(!toks.length&&!expanded&&shown.length>PAGE);moreb.textContent='Show all '+shown.length+' guides';
+ const tn=topic?chips.find(c=>c.dataset.t===topic).dataset.n:'',one=shown.length===1;
+ count.textContent=toks.length?(shown.length+(one?' result':' results')+' for “'+raw+'”'+(tn?' in '+tn:'')):(shown.length+(one?' guide':' guides')+(tn?' in '+tn:''));
+ empty.hidden=shown.length>0;eq.textContent=raw||tn;
+ const u=new URL(location.href);toks.length?u.searchParams.set('q',raw):u.searchParams.delete('q');topic?u.searchParams.set('t',topic):u.searchParams.delete('t');history.replaceState(null,'',u)}
+q.addEventListener('focus',load);q.addEventListener('input',()=>{run();load().then(run)});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();load().then(()=>{run();const f=cards.find(c=>!c.hidden);if(f&&words().length)location.href=f.href})}if(e.key==='Escape'){q.value='';run()}});
+chips.forEach(c=>c.addEventListener('click',()=>{topic=c.dataset.t;chips.forEach(x=>{x.classList.toggle('on',x===c);x.setAttribute('aria-pressed',x===c)});run()}));
+moreb.addEventListener('click',()=>{expanded=true;run()});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}});
+const p=new URLSearchParams(location.search),pt=p.get('t'),pq=p.get('q');
+if(pt){const c=chips.find(x=>x.dataset.t===pt);if(c){topic=pt;chips.forEach(x=>{x.classList.toggle('on',x===c);x.setAttribute('aria-pressed',x===c)})}}
+if(pq){q.value=pq;load().then(run)}else run();})();
+</script><footer class="rfoot"><span>© 2026 Achiever Coach Pvt. Ltd.</span>
+<span><a href="/">Home</a> · <a href="/resources/">Free AI guides</a> · <a href="https://www.instagram.com/ajayram.xai/" target="_blank" rel="noopener">Instagram</a> · <a href="/privacy.html">Privacy</a></span></footer></body></html>

@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (Google Analytics) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5JGRWDBW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  window.stsExit = '/';
+  window.stsTrack = function(name, params){ try { gtag('event', name, params || {}); } catch (e) {} };
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stop the Scroll · The 60-second editing game</title>
+<meta name="description" content="Can you edit a reel before the viewer scrolls? Cut, caption, zoom and add b-roll on the beat. A free 60-second game from Achiever Coach Media.">
+<link rel="canonical" href="https://achievercoachmedia.com/play/">
+<meta name="theme-color" content="#0C0B0A">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://achievercoachmedia.com/play/">
+<meta property="og:title" content="Stop the Scroll · How good an editor are you?">
+<meta property="og:description" content="A 60-second game. Edit the reel on the beat before the viewer scrolls away.">
+<meta property="og:image" content="https://achievercoachmedia.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600&family=Geist:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+/* Layout: an edit suite on one screen. Left, the phone playing the reel you are cutting.
+   Right, a four-track timeline whose clips fall onto a red playhead. */
+:root{
+  color-scheme:dark;
+  --ink:#0C0B0A; --panel:#141210; --panel-2:#1A1715; --line:#2C2824; --paper:#F4F1EB; --mute:#9C948A;
+  --red:#FF4D2E; --orange:#FF8A3D; --amber:#FFC24A; --cyan:#00F0D8;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --body:"Geist","Helvetica Neue",Arial,sans-serif;
+  --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --gut:34px;
+}
+html{box-sizing:border-box;height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{height:100%;background:var(--ink);color:var(--paper);font-family:var(--body);overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+#app{position:relative;height:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+
+/* ---------- HUD ---------- */
+.hud{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;position:relative;z-index:6}
+.brand{display:flex;align-items:center;gap:9px;font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.rec{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:rec 1.2s steps(2,jump-none) infinite}
+@keyframes rec{50%{opacity:.25}}
+.section{font:400 11px/1 var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase;white-space:nowrap}
+.section b{color:var(--paper);font-weight:600}
+.meters{display:flex;align-items:center;gap:20px;margin-left:auto;flex-wrap:wrap}
+.meter{display:flex;align-items:center;gap:9px}
+.hud label{font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.hud b.v{font:600 15px/1 var(--mono);font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.bar{width:150px;height:8px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--orange));transition:width .25s ease-out}
+.stat{display:flex;align-items:baseline;gap:8px}
+#views{min-width:8ch}
+.ghost{border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 12px;font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+a.ghost{text-decoration:none}.ghost.exit{color:var(--paper);border-color:var(--mute)}
+.ghost:disabled{opacity:.35;cursor:default}
+.ghost:hover:not(:disabled){color:var(--paper);border-color:var(--mute)}
+
+/* ---------- Stage ---------- */
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:18px}
+.phoneWrap{container-type:size;display:grid;place-items:center;min-height:0;min-width:0}
+.phone{--pw:min(100cqw,calc(100cqh * 9 / 16));width:var(--pw);aspect-ratio:9/16;font-size:calc(var(--pw) / 22.5);
+  border-radius:1.9em;padding:.42em;background:var(--panel-2);border:1px solid var(--line);box-shadow:0 30px 80px -30px color-mix(in srgb,var(--red) 45%,transparent)}
+.screen{position:relative;width:100%;height:100%;border-radius:1.55em;overflow:hidden;background:var(--ink);--q:0}
+.screen.nudge{animation:nudge .34s cubic-bezier(.3,.6,.3,1)}
+@keyframes nudge{35%{transform:translateY(-4.5%)}100%{transform:none}}
+.shot{position:absolute;inset:0;transform-origin:50% 38%;
+  filter:saturate(calc(.2 + var(--q) * 1.05)) contrast(calc(.86 + var(--q) * .22)) brightness(calc(.78 + var(--q) * .26))}
+.shot svg{display:block;width:100%;height:100%}
+#mouth{transform-box:fill-box;transform-origin:center}
+.talking #mouth{animation:talk .19s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.5)}}
+#eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.3s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.1)}}
+
+.flash{position:absolute;inset:0;background:var(--paper);opacity:0;pointer-events:none}
+.flash.on{animation:flash .14s ease-out}
+@keyframes flash{from{opacity:.4}to{opacity:0}}
+
+.caption{position:absolute;left:6%;right:6%;top:66%;text-align:center;font:800 1.75em/1.02 var(--body);letter-spacing:-.02em;text-transform:uppercase;
+  color:var(--paper);text-shadow:0 .08em .5em color-mix(in srgb,var(--ink) 80%,transparent);opacity:0;pointer-events:none}
+.caption em{display:inline-block;font:italic 400 1.42em/.9 var(--display);text-transform:none;letter-spacing:0;padding:0 .08em;
+  background:linear-gradient(100deg,var(--red),var(--orange) 60%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.caption.pop{animation:pop 1.25s cubic-bezier(.2,1.4,.35,1) forwards}
+@keyframes pop{0%{opacity:0;transform:translateY(.5em) scale(.82);filter:blur(6px)}9%{opacity:1;transform:none;filter:none}82%{opacity:1}100%{opacity:0}}
+
+.broll{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:1.4em;
+  background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--red) 30%,var(--ink)),var(--ink) 70%)}
+.broll.on{display:flex;animation:brollIn .74s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes brollIn{0%{clip-path:inset(0 0 100% 0)}18%{clip-path:inset(0)}86%{clip-path:inset(0)}100%{clip-path:inset(100% 0 0 0)}}
+.broll small{font:600 .62em/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.broll .big{font:400 4.3em/.9 var(--display);font-style:italic;background:linear-gradient(100deg,var(--red),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.broll .strike{font:600 1.2em/1 var(--mono);color:var(--mute);text-decoration:line-through}
+.broll svg{width:82%;overflow:visible}
+.broll .grow{fill:none;stroke:var(--orange);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:growLine .5s .08s ease-out forwards}
+@keyframes growLine{to{stroke-dashoffset:0}}
+.broll .rows{display:flex;flex-direction:column;gap:.5em;width:86%}
+.broll .row{display:flex;align-items:center;gap:.6em;font:600 .7em/1 var(--mono);letter-spacing:.1em}
+.broll .row span{width:4.6em;color:var(--mute)}
+.broll .row i{display:block;height:1.1em;border-radius:99px;background:var(--line);transform-origin:left;animation:rowIn .45s .08s ease-out both}
+.broll .row.after i{background:linear-gradient(90deg,var(--red),var(--orange))}
+@keyframes rowIn{from{transform:scaleX(0)}}
+.broll .pill{font:600 .78em/1 var(--body);padding:.7em 1em;border-radius:99px;background:var(--panel-2);border:1px solid var(--line);width:86%;display:flex;gap:.6em;align-items:center;animation:pillIn .3s ease-out both}
+.broll .pill:nth-child(2){animation-delay:.1s}.broll .pill:nth-child(3){animation-delay:.2s}
+.broll .pill::before{content:"";width:.6em;height:.6em;border-radius:50%;background:var(--cyan)}
+@keyframes pillIn{from{opacity:0;transform:translateY(.8em)}}
+
+.chrome{position:absolute;inset:0;pointer-events:none}
+.progress{position:absolute;left:5%;right:5%;top:2.4%;height:.16em;border-radius:99px;background:color-mix(in srgb,var(--paper) 25%,transparent);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--paper)}
+.tag{position:absolute;left:5%;top:4.6%;font:600 .56em/1 var(--mono);letter-spacing:.16em;padding:.55em .8em;border-radius:99px;
+  background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--mute);border:1px solid var(--line)}
+.tag.cut{color:var(--ink);border-color:transparent;background:linear-gradient(100deg,var(--red),var(--orange))}
+.side{position:absolute;right:4%;bottom:13%;display:flex;flex-direction:column;align-items:center;gap:1em;font:600 .56em/1 var(--mono)}
+.side svg{width:2.9em;height:2.9em;fill:none;stroke:var(--paper);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:.35em}
+.side .like.on svg{fill:var(--red);stroke:var(--red)}
+.who{position:absolute;left:5%;bottom:4.5%;right:22%;font:500 .62em/1.35 var(--body);color:var(--paper)}
+.who b{display:block;font-weight:700}
+.who span{color:color-mix(in srgb,var(--paper) 70%,transparent)}
+.heart{position:absolute;right:6%;bottom:22%;width:1.3em;height:1.3em;background:var(--red);clip-path:path("M10 18 C-6 6 4 -3 10 5 C16 -3 26 6 10 18 Z");animation:heart 1s ease-out forwards}
+@keyframes heart{to{transform:translate(var(--dx),-9em) scale(1.5);opacity:0}}
+.issue{position:absolute;left:50%;top:15%;transform:translateX(-50%);white-space:nowrap;font:600 .62em/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  padding:.6em .9em;border-radius:.5em;background:var(--ink);color:var(--red);border:1px solid var(--red);opacity:0}
+.issue.on{animation:issue .8s ease-out}
+@keyframes issue{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
+
+/* ---------- Timeline ---------- */
+.deck{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+.tracks{flex:1;min-height:0;position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+#lanes{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-left:var(--gut);touch-action:none}
+.pad{height:64px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  touch-action:none;transition:transform .08s,background .12s}
+.pad b{font:600 10px/1 var(--mono);letter-spacing:.14em;color:var(--c)}
+.pad kbd{font:600 13px/1 var(--mono);color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:4px 7px}
+.pad.down{transform:translateY(2px);background:color-mix(in srgb,var(--c) 22%,var(--panel-2));border-color:var(--c)}
+
+/* ---------- Overlays ---------- */
+.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:8px;overflow:auto;
+  background:color-mix(in srgb,var(--ink) 82%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.card{width:min(560px,100%);display:flex;flex-direction:column;gap:18px;padding:30px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.eyebrow{font:600 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+h1{margin:0;font:400 clamp(44px,9vw,76px)/.92 var(--display);letter-spacing:-.01em;text-wrap:balance}
+h1 em,.score em{background:linear-gradient(100deg,var(--red),var(--orange) 60%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.lede{margin:0;font-size:16px;line-height:1.5;color:color-mix(in srgb,var(--paper) 82%,transparent);max-width:46ch}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.legend div{border:1px solid var(--line);border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.legend b{font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--c)}
+.legend span{font-size:12px;line-height:1.25;color:var(--mute)}
+.legend kbd{align-self:flex-start;font:600 12px/1 var(--mono);border:1px solid var(--line);border-radius:5px;padding:4px 7px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.primary{border:0;border-radius:99px;padding:15px 24px;font:700 15px/1 var(--body);color:var(--ink);background:linear-gradient(100deg,var(--red),var(--orange))}
+.primary:hover{filter:brightness(1.08)}
+.secondary{border:1px solid var(--line);background:transparent;border-radius:99px;padding:15px 20px;font:500 15px/1 var(--body)}
+.secondary:hover{border-color:var(--mute)}
+.fine{margin:0;font:400 11px/1.5 var(--mono);color:var(--mute)}
+
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:end}
+.score{font:400 clamp(86px,17vw,128px)/.8 var(--display);font-variant-numeric:tabular-nums}
+.score small{font:400 20px/1 var(--mono);color:var(--mute)}
+.rank{font:400 30px/1 var(--display);font-style:italic}
+.verdict{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stats div{border-top:1px solid var(--line);padding-top:9px;display:flex;flex-direction:column;gap:6px}
+.stats b{font:600 17px/1 var(--mono);font-variant-numeric:tabular-nums}
+.stats span{font:400 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .you{fill:none;stroke:var(--orange);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .area{fill:color-mix(in srgb,var(--orange) 16%,transparent);stroke:none}
+.chart .raw{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}
+.chart .grid{stroke:var(--line);stroke-width:1;fill:none}
+.chart text{font:400 9px var(--mono);fill:var(--mute)}
+.chart text.y{fill:var(--orange)}
+.versus{display:flex;gap:8px 26px;flex-wrap:wrap;font:400 12px/1.3 var(--mono);color:var(--mute)}
+.versus b{color:var(--paper);font-weight:600}
+.pitch{margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--mute)}
+.shareOut{width:100%;resize:none;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--paper);font:400 12px/1.45 var(--mono);padding:10px 12px;-webkit-user-select:text;user-select:text}
+.nameRow{display:flex;flex-direction:column;gap:8px}
+.nameRow label{font:600 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.nameRow input{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);color:var(--paper);font:500 16px/1.2 var(--body);padding:13px 14px;-webkit-user-select:text;user-select:text}
+.nameRow input:focus{outline:none;border-color:var(--orange)}
+.nameRow input::placeholder{color:var(--mute)}
+.nameErr{font-size:12px;color:var(--red)}
+.board{display:flex;flex-direction:column;gap:10px}
+.board summary{cursor:pointer;font:600 10px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.board summary span{color:var(--orange);letter-spacing:.04em}
+.board[open] summary{margin-bottom:10px}
+.board ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:0 22px}
+.board li{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;min-width:0}
+.board li span{font:400 11px/1 var(--mono);color:var(--mute);width:2ch;text-align:right}
+.board li b{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board li i{font:600 13px/1 var(--mono);font-style:normal;font-variant-numeric:tabular-nums}
+.board li.me b,.board li.me i{color:var(--orange)}
+.youLine{margin:0;font-size:13px;line-height:1.45;color:var(--paper)}
+.pitch a{color:var(--paper);text-decoration-color:var(--red);text-underline-offset:3px}
+
+.count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:italic 400 min(34vh,200px)/1 var(--display);color:var(--paper);opacity:0}
+.count.on{animation:count .46s ease-out}
+@keyframes count{0%{opacity:0;transform:scale(1.5)}20%{opacity:1}100%{opacity:0;transform:scale(.9)}}
+
+@media (max-width:760px){
+  body{padding-block:8px}
+  #app{gap:8px}
+  .hud{gap:8px 14px}
+  .section{display:none}
+  .meters{margin-left:0;width:100%;gap:14px;justify-content:space-between}
+  .bar{width:84px}
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.8fr) minmax(0,1fr);gap:8px}
+  .pad{height:58px}.pad kbd{display:none}
+  .card{padding:20px;gap:14px}
+  .legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .result{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .screen.nudge,.flash.on,.rec{animation:none}
+}
+</style>
+
+<div id="app">
+  <header class="hud">
+    <div class="brand"><span class="rec"></span>Stop the Scroll</div>
+    <div class="section"><span id="tc">00:00</span> / 01:00 · <b id="sec">Raw footage</b></div>
+    <div class="meters">
+      <div class="meter"><label for="retVal">Retention</label><div class="bar"><i id="retBar"></i></div><b class="v" id="retVal">100%</b></div>
+      <div class="stat"><label>Views</label><b class="v" id="views">0</b></div>
+      <div class="stat"><label>Combo</label><b class="v" id="combo">0</b></div>
+      <button class="ghost" id="pauseBtn" type="button" disabled>Pause</button>
+      <button class="ghost" id="mute" type="button">Sound on</button>
+      <a class="ghost exit" id="exitLink" href="/" hidden>× Close</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="phoneWrap" aria-label="The reel you are editing">
+      <div class="phone">
+        <div class="screen" id="screen">
+          <div class="shot" id="shot">
+            <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C4654"/><stop offset="1" stop-color="#20252D"/></linearGradient>
+                <radialGradient id="lamp" cx=".84" cy=".2" r=".6"><stop offset="0" stop-color="#FFB46B" stop-opacity=".7"/><stop offset="1" stop-color="#FFB46B" stop-opacity="0"/></radialGradient>
+                <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E7C8C"/><stop offset="1" stop-color="#1B4B57"/></linearGradient>
+              </defs>
+              <rect width="360" height="640" fill="url(#wall)"/>
+              <rect width="360" height="640" fill="url(#lamp)"/>
+              <rect x="18" y="150" width="112" height="6" rx="2" fill="#14171C"/>
+              <rect x="28" y="102" width="14" height="48" rx="2" fill="#B5533C"/><rect x="45" y="112" width="11" height="38" rx="2" fill="#D9B45A"/>
+              <rect x="59" y="96" width="16" height="54" rx="2" fill="#4E6B8C"/><rect x="78" y="118" width="12" height="32" rx="2" fill="#E8E2D6"/>
+              <path d="M104 150 v-18 M104 138 q-12 -6 -14 -20 M104 134 q12 -8 12 -24 M104 132 q-2 -16 2 -26" stroke="#4F8A5B" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <rect x="252" y="86" width="78" height="98" rx="4" fill="#2A313B" stroke="#5B6676" stroke-width="3"/>
+              <path d="M262 168 l20 -30 l14 18 l10 -12 l16 24 z" fill="#5B6676"/><circle cx="312" cy="108" r="8" fill="#FFB46B"/>
+              <path d="M38 640 C40 510 92 452 180 452 C268 452 320 510 322 640 Z" fill="url(#shirt)"/>
+              <path d="M150 452 L180 492 L210 452 Z" fill="#17404A"/>
+              <rect x="158" y="388" width="44" height="78" rx="16" fill="#C68A66"/>
+              <ellipse cx="180" cy="322" rx="64" ry="78" fill="#DBA27C"/>
+              <path d="M114 320 C104 244 146 226 182 228 C226 228 258 252 246 322 C240 286 222 268 180 268 C144 268 122 284 114 320 Z" fill="#1B1816"/>
+              <path d="M146 304 q12 -7 24 0 M190 304 q12 -7 24 0" stroke="#1B1816" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <g id="eyes"><ellipse cx="158" cy="324" rx="6" ry="7" fill="#1B1816"/><ellipse cx="202" cy="324" rx="6" ry="7" fill="#1B1816"/></g>
+              <ellipse id="mouth" cx="180" cy="366" rx="14" ry="5" fill="#5A2A22"/>
+            </svg>
+          </div>
+          <div class="broll" id="broll"></div>
+          <div class="flash" id="flash"></div>
+          <div class="caption" id="caption"></div>
+          <div class="chrome">
+            <div class="progress"><i id="prog"></i></div>
+            <div class="tag" id="tag">RAW FOOTAGE</div>
+            <div class="issue" id="issue"></div>
+            <div class="side">
+              <div class="like" id="like"><svg viewBox="0 0 24 24"><path d="M12 20 C2 13 4 5 9 5 c2 0 3 1.5 3 2.5 C12 6.500 13 5 15 5 c5 0 7 8 -3 15 z"/></svg><span id="likes">0</span></div>
+              <div><svg viewBox="0 0 24 24"><path d="M4 5 h16 v11 h-9 l-5 4 v-4 h-2 z"/></svg>&nbsp;</div>
+              <div><svg viewBox="0 0 24 24"><path d="M4 11 l16 -7 l-6 16 l-3 -7 z"/></svg>&nbsp;</div>
+            </div>
+            <div class="who"><b>@yourbrand</b><span>Why your reels die in two seconds</span></div>
+            <div id="hearts"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="deck" aria-label="Timeline">
+      <div class="tracks"><canvas id="lanes"></canvas><div class="count" id="count"></div></div>
+      <div class="pads" id="pads">
+        <button class="pad" type="button" data-lane="0" style="--c:var(--red)"><b>CUT</b><kbd>D</kbd></button>
+        <button class="pad" type="button" data-lane="1" style="--c:var(--paper)"><b>TEXT</b><kbd>F</kbd></button>
+        <button class="pad" type="button" data-lane="2" style="--c:var(--amber)"><b>ZOOM</b><kbd>J</kbd></button>
+        <button class="pad" type="button" data-lane="3" style="--c:var(--cyan)"><b>B-ROLL</b><kbd>K</kbd></button>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="startScreen">
+    <div class="card">
+      <div class="eyebrow">A 60-second editing game</div>
+      <h1>Stop the <em>Scroll</em></h1>
+      <p class="lede">You have one minute of raw footage and a viewer with their thumb on the screen. Hit each clip as it lands on the red playhead. Every miss leaves a flaw in the reel, and viewers leave with it.</p>
+      <div class="legend">
+        <div style="--c:var(--red)"><kbd>D</kbd><b>CUT</b><span>Removes dead air</span></div>
+        <div style="--c:var(--paper)"><kbd>F</kbd><b>TEXT</b><span>Drops the caption</span></div>
+        <div style="--c:var(--amber)"><kbd>J</kbd><b>ZOOM</b><span>Punches in</span></div>
+        <div style="--c:var(--cyan)"><kbd>K</kbd><b>B-ROLL</b><span>Shows the point</span></div>
+      </div>
+      <div class="nameRow" id="nameRow" hidden>
+        <label for="playerName">Your name on the leaderboard</label>
+        <input id="playerName" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Editor" value="Editor">
+        <span class="nameErr" id="nameErr" hidden>Use 2 to 16 letters or numbers.</span>
+      </div>
+      <div class="actions">
+        <button class="primary" id="startBtn" type="button">Start editing</button>
+        <button class="secondary" id="demoBtn" type="button">Watch a perfect edit</button>
+      </div>
+      <details class="board" id="startBoard" hidden><summary>Leaderboard <span id="boardLead"></span></summary><ol id="startList"></ol></details>
+      <p class="fine">Best with sound. Keys D F J K, or tap the tracks and pads.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="pauseScreen" hidden>
+    <div class="card">
+      <div class="eyebrow">Paused at <span id="pauseTc">00:00</span></div>
+      <h1>Take <em>five</em></h1>
+      <p class="lede">The reel is on hold. Pick it up from the same frame, or start the edit over.</p>
+      <div class="actions">
+        <button class="primary" id="resumeBtn" type="button">Resume</button>
+        <button class="secondary" id="restartBtn" type="button">Start over</button>
+      </div>
+      <p class="fine">Press P to pause and resume.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="endScreen" hidden>
+    <div class="card">
+      <div class="eyebrow" id="endEyebrow">Export complete</div>
+      <div class="result">
+        <div class="score"><em id="scoreNum">0</em><small>/100</small></div>
+        <div><div class="rank" id="rank"></div><p class="verdict" id="verdict"></p></div>
+      </div>
+      <div class="stats">
+        <div><b id="sPerfect">0</b><span>Perfect</span></div>
+        <div><b id="sGood">0</b><span>Good</span></div>
+        <div><b id="sMiss">0</b><span>Missed</span></div>
+        <div><b id="sCombo">0</b><span>Best combo</span></div>
+      </div>
+      <div class="board" id="endBoard" hidden><div class="eyebrow">Leaderboard · top 10</div><ol id="endList"></ol><p class="youLine" id="youLine"></p></div>
+      <div class="chart" id="chart"></div>
+      <div class="versus"><span>Raw upload <b>312 views</b></span><span>Your edit <b id="endViews">0 views</b></span></div>
+      <div class="actions">
+        <button class="primary" id="againBtn" type="button">Edit it again</button>
+        <button class="secondary" id="shareBtn" type="button">Copy my score</button>
+        <button class="secondary" id="demoBtn2" type="button">Watch a perfect edit</button>
+      </div>
+      <textarea class="shareOut" id="shareOut" rows="2" readonly hidden aria-label="Your score, ready to paste"></textarea>
+      <p class="pitch">A real reel takes more than four keys. Achiever Coach Media has edited 4,000+ of them. <a id="siteLink" href="/?utm_source=game&utm_medium=play&utm_campaign=stop-the-scroll">See real edits</a></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const css = getComputedStyle(document.documentElement);
+const C = {};
+['ink','panel','panel-2','line','paper','mute','red','orange','amber','cyan'].forEach(k => C[k] = css.getPropertyValue('--' + k).trim());
+const MONO = '"Geist Mono", ui-monospace, Menlo, monospace';
+const LANES = [
+  {name:'CUT',    color:C.red,   miss:'dead air'},
+  {name:'TEXT',   color:C.paper, miss:'no caption'},
+  {name:'ZOOM',   color:C.amber, miss:'static shot'},
+  {name:'B-ROLL', color:C.cyan,  miss:'nothing to look at'}
+];
+const BPM = 120, STEP = 60 / BPM / 2, BARS = 30, TOTAL = BARS * 8;
+const LEAD = 1.7, PERF = 0.07, GOOD = 0.15, SONG = TOTAL * STEP, END = SONG + 2.4, GUT = 34;
+
+// One string per layer per bar, eight slots (8th notes). c cut, t text, z zoom, b b-roll.
+const CHART = [
+  ['........'], ['........'],
+  ['t...t...'], ['t...z...'], ['t...c...'], ['t...z.c.'],
+  ['c.t.c.t.'], ['c.t...b.'], ['t.z.t...'], ['c.c.b...'],
+  ['t.c.t.c.'], ['t.z.c.z.'], ['c.c.z.z.'], ['ccz.t...'],
+  ['c.t.z.b.'], ['c.t.zzb.'], ['t.c.t.z.'], ['c.czt.b.'],
+  ['z.t.c.t.'], ['ctz.b.c.'], ['t.z.t.c.'], ['c.z.ctzb', 'b.......'],
+  ['t.......'], ['t...z...'],
+  ['c.t.z.b.', 'b.......'], ['ctz.t.b.'], ['c.c.t.zb'], ['t.z.ctz.'],
+  ['c.t.b.t.', 'z.......'], ['ctzbt...']
+];
+const CAPS = [
+  'Your reels', "don't have", 'a *views* problem', 'they have', 'a *2-second* problem',
+  'no *hook*', 'dead *air*', 'tiny captions', 'so people', '*scroll*',
+  'same footage', 'same words', 'better *edit*', 'watch *this*',
+  'cut the *pauses*', 'punch *in*', 'big words', 'one *idea*', 'at a time', 'show it',
+  "don't just *say* it", 'every 2 seconds', 'something *new*', 'they stay', 'to the *end*',
+  "that's not luck", "that's *editing*",
+  'so next time', 'you hit *record*', 'remember', 'the first *2 seconds*', 'decide', '*everything*',
+  'cut. caption.', 'zoom. *show.*', 'and you', '*stop*', 'the *scroll*'
+];
+const SECNAME = {intro:'Get ready', verse:'The hook', build:'The build', drop:'The payoff', brk:'Breathe', final:'The close'};
+const sec = bar => bar < 2 ? 'intro' : bar < 10 ? 'verse' : bar < 14 ? 'build' : bar < 22 ? 'drop' : bar < 24 ? 'brk' : 'final';
+
+// ---------- state ----------
+let notes = [], head = 0, state = 'idle', auto = false, muted = false;
+let ret = 100, views = 0, shownViews = 0, combo = 0, best = 0, nPerf = 0, nGood = 0, nMiss = 0, q = 0, likes = 0;
+let retHist = [], lastBar = -1, lastT = 0, lastCount = -1;
+const flash = [0,0,0,0], parts = [], pops = [];
+
+function buildNotes(){
+  const MAP = {c:0, t:1, z:2, b:3};
+  notes = [];
+  CHART.forEach((layers, bar) => layers.forEach(str => [...str].forEach((ch, pos) => {
+    if (ch in MAP) notes.push({t:(bar * 8 + pos) * STEP, lane:MAP[ch], done:false});
+  })));
+  notes.push({t:SONG, lane:1, done:false});
+  notes.sort((a, b) => a.t - b.t || a.lane - b.lane);
+  let cap = 0;
+  notes.forEach(n => { if (n.lane === 1) n.cap = cap++; });
+}
+buildNotes();
+
+// ---------- audio ----------
+const AC = window.AudioContext || window.webkitAudioContext;
+let ctx = null, master, music, sfx, noiseBuf, t0 = 0, p0 = 0, useAudio = false, nextStep = 0, timer = null, pauseAt = 0;
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const CH = [[57,60,64],[53,57,60],[55,60,64],[55,59,62]], ROOT = [45,41,48,43];
+
+function initAudio(offline){
+  if (!offline && (ctx || !AC)) return;
+  try {
+    ctx = offline || new AC();
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.9;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    master.connect(comp); comp.connect(ctx.destination);
+    music = ctx.createGain(); music.gain.value = 0.62; music.connect(master);
+    sfx = ctx.createGain(); sfx.gain.value = 0.75; sfx.connect(master);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  } catch (e) { ctx = null; }
+}
+function osc(type, f, t, dur, g, out, f2, cutoff){
+  const o = ctx.createOscillator(), a = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.8);
+  a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + 0.006);
+  a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  if (cutoff){ const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cutoff; o.connect(lp); lp.connect(a); }
+  else o.connect(a);
+  a.connect(out); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(t, dur, g, type, f, out, f2, swell){
+  const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), a = ctx.createGain();
+  s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.frequency.setValueAtTime(f, t);
+  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  if (swell){ a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + dur * 0.95); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  else { a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  s.connect(fl); fl.connect(a); a.connect(out); s.start(t); s.stop(t + dur + 0.02);
+}
+const kick  = (t, g) => osc('sine', 150, t, 0.3, g, music, 42);
+const hat   = (t, g) => noise(t, 0.04, g, 'highpass', 7500, music);
+const clap  = (t, g) => { noise(t, 0.15, g, 'bandpass', 1500, music); noise(t + 0.012, 0.1, g * 0.6, 'bandpass', 2100, music); };
+const snare = (t, g) => { noise(t, 0.09, g, 'highpass', 2200, music); osc('triangle', 210, t, 0.07, g * 0.5, music, 150); };
+const bass  = (t, m) => osc('sawtooth', mtof(m), t, 0.22, 0.3, music, 0, 420);
+const pluck = (t, m) => osc('square', mtof(m), t, 0.16, 0.05, music, 0, 2400);
+const pad   = (t, ch, dur) => ch.forEach((m, i) => {
+  const o = ctx.createOscillator(), a = ctx.createGain(), lp = ctx.createBiquadFilter();
+  o.type = i === 1 ? 'sawtooth' : 'triangle'; o.frequency.value = mtof(m); o.detune.value = (i - 1) * 6;
+  lp.type = 'lowpass'; lp.frequency.value = 1100;
+  a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(0.055, t + 0.25); a.gain.linearRampToValueAtTime(0.0001, t + dur);
+  o.connect(lp); lp.connect(a); a.connect(music); o.start(t); o.stop(t + dur + 0.05);
+});
+const riser = (t, dur) => noise(t, dur, 0.22, 'bandpass', 350, music, 7000, true);
+const crash = t => noise(t, 1.3, 0.22, 'highpass', 5200, music);
+
+function scheduleStep(s, t){
+  if (s === TOTAL){ kick(t, 1); crash(t); pad(t, CH[0], 2.6); bass(t, ROOT[0]); return; }
+  const bar = s >> 3, pos = s & 7, S = sec(bar), ch = CH[bar % 4], root = ROOT[bar % 4];
+  if (pos === 0 && S !== 'build') pad(t, ch, 2.15);
+  if (S === 'intro'){
+    if (pos % 2 === 0) hat(t, 0.2);
+    if (bar === 1 && pos >= 2 && pos % 2 === 0) osc('sine', pos === 6 ? 1320 : 880, t, 0.09, 0.2, music);
+  } else if (S === 'verse'){
+    if (pos === 0 || pos === 4 || (bar % 2 && pos === 3)) kick(t, 0.9);
+    if (pos === 2 || pos === 6) clap(t, 0.32);
+    if (pos % 2) hat(t, 0.13);
+    if (pos === 0 || pos === 3 || pos === 6) bass(t, root);
+  } else if (S === 'build'){
+    if (pos === 0) pad(t, ch, 2.15);
+    if (bar < 13 && (pos === 0 || pos === 4)) kick(t, 0.9);
+    const on = bar === 10 ? pos % 4 === 0 : bar === 11 ? pos % 2 === 0 : bar === 12 ? true : pos < 5;
+    if (on) snare(t, 0.16 + 0.05 * (bar - 10));
+    if (bar === 13 && pos < 5) snare(t + STEP / 2, 0.26);
+    if (bar === 12 && pos === 0) riser(t, 3.2);
+  } else if (S === 'drop' || S === 'final'){
+    if (pos % 2 === 0) kick(t, 1);
+    if (pos === 2 || pos === 6) clap(t, 0.4);
+    hat(t, pos % 2 ? 0.18 : 0.07); hat(t + STEP / 2, 0.05);
+    if (pos % 2) bass(t, root); else if (pos === 0) bass(t, root - 12 < 36 ? root : root - 12);
+    pluck(t, ch[[0,1,2,1,0,2,1,2][pos]] + 12 + (bar % 2 && pos >= 4 ? 12 : 0));
+    if (pos === 0 && (bar === 14 || bar === 24)) crash(t);
+  } else {
+    if (pos % 2 === 0) pluck(t, ch[(pos / 2) % 3] + 12);
+    if (bar === 23 && pos === 0) riser(t, 1.95);
+    if (bar === 23 && pos >= 4){ snare(t, 0.22); snare(t + STEP / 2, 0.18); }
+  }
+}
+function pump(){
+  if (!useAudio || state !== 'playing') return;
+  while (nextStep <= TOTAL && t0 + nextStep * STEP < ctx.currentTime + 0.22){
+    const t = t0 + nextStep * STEP;
+    if (t > ctx.currentTime - 0.02) scheduleStep(nextStep, Math.max(t, ctx.currentTime));
+    nextStep++;
+  }
+}
+function hitSound(lane, n, at){
+  if (!useAudio && at === undefined) return;
+  const t = at === undefined ? ctx.currentTime : at;
+  if (lane === 0){ noise(t, 0.05, 0.45, 'highpass', 3200, sfx); osc('square', 1700, t, 0.04, 0.12, sfx, 500); }
+  else if (lane === 1){ const bar = Math.max(0, Math.min(BARS - 1, Math.floor(n.t / 2))); osc('sine', mtof(CH[bar % 4][(n.cap || 0) % 3] + 24), t, 0.12, 0.3, sfx); }
+  else if (lane === 2) noise(t, 0.16, 0.34, 'bandpass', 320, sfx, 2600);
+  else { osc('triangle', 880, t, 0.2, 0.2, sfx); osc('triangle', 1320, t + 0.05, 0.2, 0.16, sfx); }
+}
+function missSound(){ if (useAudio) osc('sawtooth', 92, ctx.currentTime, 0.14, 0.28, sfx, 60, 320); }
+// Renders the whole track with every clip hit, for recording the demo run.
+async function renderOffline(lead){
+  const keep = [ctx, master, music, sfx, noiseBuf], OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  initAudio(new OC(2, Math.ceil(44100 * (END + lead + 1)), 44100));
+  for (let s = 0; s <= TOTAL; s++) scheduleStep(s, lead + s * STEP);
+  notes.forEach(n => hitSound(n.lane, n, lead + n.t));
+  const buf = await ctx.startRendering();
+  [ctx, master, music, sfx, noiseBuf] = keep;
+  return buf;
+}
+const track = (name, params) => { try { if (window.stsTrack) window.stsTrack(name, params || {}); } catch (e) {} };
+const now = () => useAudio ? ctx.currentTime - t0 - (ctx.outputLatency || 0) * 0.5 : (performance.now() - p0) / 1000;
+
+// ---------- phone effects ----------
+const screen = $('#screen'), shot = $('#shot'), caption = $('#caption'), broll = $('#broll'), flashEl = $('#flash');
+const tag = $('#tag'), issue = $('#issue'), likeEl = $('#like'), likesEl = $('#likes'), hearts = $('#hearts');
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let zc = 0, zz = 0, jx = 0, bk = 0, brollTimer = 0;
+const retrig = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+function setShot(instant){
+  shot.style.transition = instant ? 'none' : 'transform .24s cubic-bezier(.2,.9,.3,1)';
+  shot.style.transform = 'translateX(' + jx + '%) scale(' + (1 + zc + zz) + ')';
+}
+const fmtCap = s => s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+const BROLL = [
+  () => '<small>Retention</small><svg viewBox="0 0 200 110"><polyline class="grow" points="6,96 44,84 78,90 112,58 146,46 194,10"/></svg>',
+  () => '<small>Views</small><span class="strike">312</span><span class="big">31.4K</span>',
+  () => '<div class="rows"><div class="row"><span>BEFORE</span><i style="width:22%"></i></div><div class="row after"><span>AFTER</span><i style="width:74%"></i></div></div>',
+  () => '<div class="pill">New follower</div><div class="pill">Saved your reel</div><div class="pill">Sent to a friend</div>'
+];
+const FX = [
+  () => { zc = zc ? 0 : 0.07; jx = (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random()); setShot(true); if (!calm) retrig(flashEl, 'on'); },
+  n => { caption.innerHTML = fmtCap(CAPS[Math.min(n.cap || 0, CAPS.length - 1)]); retrig(caption, 'pop'); },
+  () => { zz = zz ? 0 : 0.2; setShot(false); },
+  () => { broll.innerHTML = BROLL[bk++ % BROLL.length](); retrig(broll, 'on'); clearTimeout(brollTimer); brollTimer = setTimeout(() => broll.classList.remove('on'), 740); }
+];
+function heart(){
+  const h = document.createElement('i'); h.className = 'heart'; h.style.setProperty('--dx', (Math.random() * 3 - 2.4).toFixed(2) + 'em');
+  hearts.appendChild(h); h.addEventListener('animationend', () => h.remove());
+}
+
+// ---------- judging ----------
+function judge(n, dt){
+  n.done = true;
+  const perfect = Math.abs(dt) <= PERF;
+  if (perfect){ nPerf++; ret = Math.min(100, ret + 1.2); } else { nGood++; ret = Math.min(100, ret + 0.4); }
+  combo++; best = Math.max(best, combo); q += (1 - q) * 0.14;
+  FX[n.lane](n); hitSound(n.lane, n);
+  flash[n.lane] = 1;
+  pops.push({lane:n.lane, text:perfect ? 'PERFECT' : 'GOOD', color:perfect ? LANES[n.lane].color : C.mute, life:1});
+  if (!calm) for (let i = 0; i < (perfect ? 12 : 6); i++) parts.push({lane:n.lane, x:(Math.random() - 0.5) * 0.8, y:0, vx:(Math.random() - 0.5) * 220, vy:-80 - Math.random() * 240, life:1, color:LANES[n.lane].color});
+  likes += perfect ? 7 + (combo >> 1) : 3;
+  if (combo % 8 === 0){ likeEl.classList.add('on'); heart(); }
+}
+function miss(n){
+  n.done = true; nMiss++; combo = 0; ret = Math.max(4, ret - 7); q += (0 - q) * 0.2;
+  pops.push({lane:n.lane, text:'MISS', color:C.red, life:1});
+  issue.textContent = LANES[n.lane].miss; retrig(issue, 'on');
+  if (!calm) retrig(screen, 'nudge');
+  likeEl.classList.remove('on'); missSound();
+}
+function press(lane){
+  const pad = padEls[lane]; pad.classList.add('down'); setTimeout(() => pad.classList.remove('down'), 110);
+  if (state !== 'playing' || auto) return;
+  const t = now();
+  for (let i = head; i < notes.length; i++){
+    const n = notes[i];
+    if (n.t - t > GOOD) break;
+    if (!n.done && n.lane === lane && Math.abs(n.t - t) <= GOOD){ judge(n, n.t - t); return; }
+  }
+  // a press with no clip under the playhead is a bad cut, so mashing all four keys loses
+  flash[lane] = Math.max(flash[lane], 0.35); combo = 0; ret = Math.max(4, ret - 2);
+}
+
+// ---------- canvas ----------
+const cv = $('#lanes'), g = cv.getContext('2d');
+let cw = 300, chh = 300, dpr = 1;
+function size(){
+  const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+  cw = Math.max(120, r.width); chh = Math.max(120, r.height);
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr);
+}
+if (window.ResizeObserver) new ResizeObserver(size).observe(cv); else window.addEventListener('resize', size);
+size();
+function rr(x, y, w, h, r){ g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+const two = n => (n < 10 ? '0' : '') + n;
+
+function draw(t, dt, idle){
+  const W = cw, H = chh, lw = (W - GUT) / 4, hitY = H - 30, pps = hitY / LEAD;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  for (let i = 0; i < 4; i++){
+    const x = GUT + i * lw;
+    g.fillStyle = i % 2 ? C.panel : C['panel-2']; g.fillRect(x, 0, lw, H);
+    if (flash[i] > 0.01){ g.globalAlpha = flash[i] * 0.2; g.fillStyle = LANES[i].color; g.fillRect(x, 0, lw, H); g.globalAlpha = 1; flash[i] *= Math.pow(0.002, dt); }
+    g.fillStyle = C.line; g.fillRect(x, 0, 1, H);
+  }
+  g.fillStyle = C.ink; g.fillRect(0, 0, GUT, H);
+  g.font = '400 9px ' + MONO; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (let b = Math.ceil((t - 0.2) * 2); b <= Math.floor((t + LEAD) * 2); b++){
+    if (b < 0 || b > TOTAL / 2) continue;
+    const y = hitY - (b * 0.5 - t) * pps, isBar = b % 4 === 0;
+    g.globalAlpha = isBar ? 1 : 0.4; g.fillStyle = C.line; g.fillRect(GUT, Math.round(y), W - GUT, 1);
+    if (isBar){ g.fillStyle = C.mute; g.fillText(':' + two(b / 2), GUT - 6, y); }
+  }
+  g.globalAlpha = 1;
+  // target slots
+  for (let i = 0; i < 4; i++){ g.globalAlpha = 0.3; g.strokeStyle = LANES[i].color; g.lineWidth = 1; rr(GUT + i * lw + 7, hitY - 12, lw - 14, 24, 6); g.stroke(); }
+  g.globalAlpha = 1;
+  // clips
+  g.textAlign = 'left'; g.font = '600 10px ' + MONO;
+  for (let i = idle ? 0 : head; i < notes.length; i++){
+    const n = notes[i];
+    if (n.t - t > LEAD + 0.05) break;
+    if ((n.done && !idle) || n.t < t - 0.2) continue;
+    const L = LANES[n.lane], x = GUT + n.lane * lw + 7, y = hitY - (n.t - t) * pps, w = lw - 14;
+    g.shadowColor = L.color; g.shadowBlur = 12; g.fillStyle = L.color; rr(x, y - 12, w, 24, 6); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = C.ink;
+    if (w > 62){ g.globalAlpha = 0.85; g.fillText(L.name, x + 9, y + 0.5); }
+    g.globalAlpha = 0.28; g.fillRect(x + w - 9, y - 6, 2, 12); g.fillRect(x + w - 14, y - 6, 2, 12); g.globalAlpha = 1;
+  }
+  // playhead
+  const beat = (t * 2) % 1, pulse = t >= 0 && t < SONG ? Math.pow(1 - (beat < 0 ? 0 : beat), 3) : 0;
+  g.shadowColor = C.red; g.shadowBlur = 10 + 16 * pulse; g.fillStyle = C.red; g.fillRect(GUT, hitY - 1.5, W - GUT, 3);
+  g.beginPath(); g.moveTo(GUT - 13, hitY - 7); g.lineTo(GUT - 1, hitY); g.lineTo(GUT - 13, hitY + 7); g.closePath(); g.fill();
+  g.shadowBlur = 0;
+  // particles
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i]; p.life -= dt * 2.2; if (p.life <= 0){ parts.splice(i, 1); continue; }
+    p.x += p.vx * dt / lw; p.y += p.vy * dt; p.vy += 620 * dt;
+    g.globalAlpha = p.life; g.fillStyle = p.color; g.fillRect(GUT + (p.lane + 0.5 + p.x) * lw - 2, hitY + p.y - 2, 4, 4);
+  }
+  // verdicts
+  g.textAlign = 'center'; g.font = '600 10px ' + MONO;
+  for (let i = pops.length - 1; i >= 0; i--){
+    const p = pops[i]; p.life -= dt * 1.9; if (p.life <= 0){ pops.splice(i, 1); continue; }
+    g.globalAlpha = Math.min(1, p.life * 2); g.fillStyle = p.color; g.fillText(p.text, GUT + (p.lane + 0.5) * lw, hitY - 34 - (1 - p.life) * 26);
+  }
+  g.globalAlpha = 1;
+}
+
+// ---------- loop ----------
+const retBar = $('#retBar'), retVal = $('#retVal'), viewsEl = $('#views'), comboEl = $('#combo'), tcEl = $('#tc'), secEl = $('#sec'), prog = $('#prog'), countEl = $('#count');
+let lastFrame = performance.now();
+function frame(){
+  const pn = performance.now(), dt = Math.min(0.05, (pn - lastFrame) / 1000); lastFrame = pn;
+  if (state === 'playing'){
+    pump();
+    const t = now();
+    while (head < notes.length && notes[head].done) head++;
+    for (let i = head; i < notes.length; i++){
+      const n = notes[i];
+      if (n.t > t + 0.01) break;
+      if (n.done) continue;
+      if (auto && t >= n.t) judge(n, 0); else if (t > n.t + GOOD) miss(n);
+    }
+    const st = Math.max(0, Math.min(SONG, t)), bar = Math.floor(st / 2);
+    if (t >= 4){ const d = Math.max(0, t - lastT); views += d * 452 * Math.exp(5.5 * st / 60) * Math.pow(ret / 100, 2.5); }
+    lastT = t;
+    if (bar !== lastBar){ lastBar = bar; retHist.push(ret); secEl.textContent = SECNAME[sec(Math.min(bar, BARS - 1))]; }
+    const c = t >= 2.5 && t < 4 ? Math.floor((t - 2.5) * 2) : -1;
+    if (c !== lastCount){ lastCount = c; if (c >= 0){ countEl.textContent = 3 - c; retrig(countEl, 'on'); } }
+    screen.style.setProperty('--q', q.toFixed(3));
+    tag.textContent = q > 0.55 ? 'EDITED' : 'RAW FOOTAGE'; tag.classList.toggle('cut', q > 0.55);
+    retBar.style.width = ret + '%'; retVal.textContent = Math.round(ret) + '%';
+    shownViews += (views - shownViews) * Math.min(1, dt * 8); viewsEl.textContent = Math.round(shownViews).toLocaleString('en-US');
+    comboEl.textContent = combo; likesEl.textContent = likes > 999 ? (likes / 1000).toFixed(1) + 'K' : likes;
+    tcEl.textContent = '00:' + two(Math.floor(st)); prog.style.width = (st / SONG * 100) + '%';
+    draw(t, dt, false);
+    if (t > END) finish();
+  } else if (state === 'paused'){
+    draw(pausedT, dt, false);
+  } else if (state === 'idle'){
+    draw(4 + (pn / 1000) % 12, dt, true);
+  } else {
+    draw(END, dt, false);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- flow ----------
+// ---------- leaderboard (only where the page provides window.stsBoard) ----------
+const BOARD = window.stsBoard || '', nameInput = $('#playerName'), nameErr = $('#nameErr');
+let player = '', suggested = 'Editor', savedName = '', autoName = false;
+function fillBoard(ol, top){
+  ol.innerHTML = top.map((p, i) => '<li' + (player && p.name.toLowerCase() === player.toLowerCase() ? ' class="me"' : '') + '><span>' + (i + 1) + '</span><b></b><i>' + (p.score | 0) + '</i></li>').join('');
+  ol.querySelectorAll('b').forEach((b, i) => { b.textContent = top[i].name; });
+}
+function showBoards(d){
+  if (!d || !d.top || !d.top.length) return;
+  fillBoard($('#startList'), d.top); fillBoard($('#endList'), d.top);
+  $('#startBoard').hidden = false; $('#endBoard').hidden = false;
+  if ($('#boardLead')) $('#boardLead').textContent = '· ' + d.top[0].name + ' leads with ' + d.top[0].score;
+}
+async function loadBoard(){
+  try {
+    const d = await (await fetch(BOARD)).json();
+    if (d.next && !savedName && (nameInput.value === suggested || !nameInput.value)){ suggested = d.next; if (state !== 'playing') nameInput.value = suggested; }
+    showBoards(d);
+  } catch (e) {}
+}
+async function saveScore(score){
+  const line = $('#youLine'); line.textContent = '';
+  if (auto || !player){ loadBoard(); return; }
+  line.textContent = 'Saving your score…';
+  try {
+    const r = await fetch(BOARD, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({name:player, auto:autoName, perfect:nPerf, good:nGood, missed:nMiss, views:Math.round(views)})});
+    const d = await r.json();
+    if (!r.ok){ line.textContent = d.error || 'Your score could not be saved.'; loadBoard(); return; }
+    if (autoName){ player = d.you.name; savedName = player; autoName = false; nameInput.value = player; try { localStorage.setItem('sts-name', player); } catch (e) {} }
+    showBoards(d);
+    const y = d.you, of = ' of ' + d.players + (d.players === 1 ? ' player' : ' players');
+    line.textContent = y.improved ? y.name + ', ' + y.best + ' is your new best. You are #' + y.rank + of + '.'
+                                  : y.name + ', your best is still ' + y.best + '. You are #' + y.rank + of + '.';
+    track('game_score_saved', {score: score, rank: y.rank, improved: y.improved ? 'yes' : 'no'});
+  } catch (e) { line.textContent = 'Your score could not be saved. Check your connection.'; }
+}
+if (BOARD){
+  $('#nameRow').hidden = false;
+  try { savedName = localStorage.getItem('sts-name') || ''; } catch (e) {}
+  if (savedName) nameInput.value = savedName;
+  loadBoard();
+}
+const startScreen = $('#startScreen'), endScreen = $('#endScreen'), pauseScreen = $('#pauseScreen'), pauseBtn = $('#pauseBtn');
+let pausedT = 0;
+function pause(){
+  if (state !== 'playing') return;
+  pausedT = now(); state = 'paused';
+  if (useAudio) ctx.suspend(); else pauseAt = performance.now();
+  screen.classList.remove('talking');
+  $('#pauseTc').textContent = '00:' + two(Math.floor(Math.max(0, Math.min(SONG, pausedT))));
+  pauseScreen.hidden = false; pauseBtn.textContent = 'Resume'; track('game_pause', {at: Math.round(pausedT)});
+}
+async function resume(){
+  if (state !== 'paused') return;
+  if (useAudio){ try { await ctx.resume(); } catch (e) {} } else { p0 += performance.now() - pauseAt; pauseAt = 0; }
+  pauseScreen.hidden = true; pauseBtn.textContent = 'Pause'; screen.classList.add('talking');
+  lastFrame = performance.now(); state = 'playing';
+}
+async function start(demo){
+  if (!demo && BOARD){
+    let n = nameInput.value.replace(/\s+/g, ' ').trim();
+    if (!n){ n = suggested; nameInput.value = n; }
+    autoName = !savedName && n === suggested;      // kept the default: the server hands out the next free "Editor N"
+    if (n.length < 2 || !/^[\p{L}\p{N} ._-]+$/u.test(n)){ nameErr.hidden = false; startScreen.hidden = false; endScreen.hidden = true; nameInput.focus(); return; }
+    nameErr.hidden = true; player = n; nameInput.blur();
+    if (!autoName){ savedName = n; try { localStorage.setItem('sts-name', n); } catch (e) {} }
+  }
+  auto = !!demo;
+  initAudio();
+  useAudio = false;
+  if (ctx){
+    try { await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 400))]); } catch (e) {}
+    useAudio = ctx.state === 'running';
+  }
+  buildNotes(); head = 0;
+  ret = 100; views = 312; shownViews = 312; combo = best = nPerf = nGood = nMiss = likes = 0; q = 0;
+  retHist = []; lastBar = -1; lastT = 0; lastCount = -1; zc = zz = jx = 0; bk = 0; setShot(true);
+  parts.length = 0; pops.length = 0;
+  caption.classList.remove('pop'); broll.classList.remove('on'); likeEl.classList.remove('on');
+  if (state === 'paused' && useAudio){ try { await ctx.resume(); } catch (e) {} }
+  startScreen.hidden = true; endScreen.hidden = true; pauseScreen.hidden = true; pauseBtn.disabled = false; pauseBtn.textContent = 'Pause';
+  screen.classList.add('talking');
+  nextStep = 0;
+  if (useAudio) t0 = ctx.currentTime + 0.12; else p0 = performance.now() + 120;
+  state = 'playing'; track(auto ? 'game_demo_start' : 'game_start', {sound: useAudio ? 'on' : 'off'});
+  clearInterval(timer); timer = setInterval(pump, 25);
+}
+function finish(){
+  state = 'ended'; clearInterval(timer); pauseBtn.disabled = true; screen.classList.remove('talking');
+  retHist.push(ret);
+  const total = notes.length, score = Math.round((nPerf + nGood * 0.6) / total * 100);
+  const R = score >= 95 ? ['Scroll stopper', 'They watched to the end, then watched it again.']
+          : score >= 80 ? ['Client-ready', 'A clean cut. A few frames away from perfect.']
+          : score >= 55 ? ['Rough cut', 'The idea is there. The timing needs another pass.']
+          :               ['Raw footage', 'Most of them scrolled. Run it back.'];
+  lastScore = score; track('game_complete', {mode: auto ? 'demo' : 'play', score: score, rank: R[0], missed: nMiss, best_combo: best});
+  shareBtn.hidden = auto; shareBtn.textContent = 'Copy my score';
+  $('#endEyebrow').textContent = auto ? 'Demo · a perfect edit' : 'Export complete';
+  $('#rank').textContent = R[0]; $('#verdict').textContent = R[1];
+  $('#sPerfect').textContent = nPerf; $('#sGood').textContent = nGood; $('#sMiss').textContent = nMiss; $('#sCombo').textContent = best;
+  $('#endViews').textContent = Math.round(views).toLocaleString('en-US') + ' views';
+  // retention chart: yours against an unedited upload
+  const X = i => 28 + i / BARS * 262, Y = v => 8 + (100 - v) / 100 * 76;
+  const you = retHist.slice(0, BARS + 1).map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1));
+  const raw = Array.from({length:BARS + 1}, (_, i) => X(i).toFixed(1) + ',' + Y(Math.max(4, 100 * Math.exp(-i / 2.6))).toFixed(1));
+  const lastY = Y(retHist[Math.min(retHist.length - 1, BARS)]);
+  $('#chart').innerHTML = '<svg viewBox="0 0 320 104" role="img" aria-label="Retention over 60 seconds, your edit against the raw upload">'
+    + '<path class="grid" d="M28 8 H290 M28 46 H290 M28 84 H290"/>'
+    + '<text x="22" y="11" text-anchor="end">100%</text><text x="22" y="49" text-anchor="end">50%</text><text x="22" y="87" text-anchor="end">0%</text>'
+    + '<text x="28" y="99">0:00</text><text x="290" y="99" text-anchor="end">1:00</text>'
+    + '<polygon class="area" points="28,84 ' + you.join(' ') + ' ' + X(you.length - 1).toFixed(1) + ',84"/>'
+    + '<polyline class="raw" points="' + raw.join(' ') + '"/><polyline class="you" points="' + you.join(' ') + '"/>'
+    + '<text class="y" x="294" y="' + (lastY + 3).toFixed(1) + '">you</text><text x="294" y="' + (Y(4) + 3) + '">raw</text></svg>';
+  endScreen.hidden = false;
+  if (BOARD) saveScore(score);
+  const el = $('#scoreNum'), s0 = performance.now();
+  (function tick(){ const k = Math.min(1, (performance.now() - s0) / 900); el.textContent = Math.round(score * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })();
+}
+
+// ---------- input ----------
+const padEls = [...document.querySelectorAll('.pad')];
+padEls.forEach(p => p.addEventListener('pointerdown', e => { e.preventDefault(); press(+p.dataset.lane); }));
+// tapping a track on the timeline works the same as its pad
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left - GUT;
+  if (x < 0) return;
+  e.preventDefault(); press(Math.min(3, Math.floor(x / ((r.width - GUT) / 4))));
+});
+const KEYS = {d:0, f:1, j:2, k:3, arrowleft:0, arrowdown:1, arrowup:2, arrowright:3, '1':0, '2':1, '3':2, '4':3};
+window.addEventListener('keydown', e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)){ if (e.key === 'Enter' && e.target === nameInput) start(false); return; }
+  const k = e.key.toLowerCase();
+  if (k in KEYS){ e.preventDefault(); press(KEYS[k]); }
+  else if (k === 'm') toggleMute();
+  else if (k === 'p' && (state === 'playing' || state === 'paused')){ e.preventDefault(); state === 'playing' ? pause() : resume(); }
+  else if ((k === ' ' || k === 'enter') && state === 'paused' && document.activeElement.tagName !== 'BUTTON'){ e.preventDefault(); resume(); }
+  else if ((k === ' ' || k === 'enter') && state !== 'playing' && state !== 'paused' && document.activeElement.tagName !== 'BUTTON'){ e.preventDefault(); start(false); }
+});
+const shareBtn = $('#shareBtn'), shareOut = $('#shareOut'); let lastScore = 0;
+shareBtn.addEventListener('click', () => {
+  const text = 'I scored ' + lastScore + '/100 on Stop the Scroll, the 60-second editing game. Can you beat it? https://achievercoachmedia.com/play';
+  shareOut.value = text; shareOut.hidden = false; track('game_share', {score: lastScore});
+  const done = () => { shareBtn.textContent = 'Copied'; };
+  try { navigator.clipboard.writeText(text).then(done, () => shareOut.select()); } catch (e) { shareOut.select(); }
+});
+$('#siteLink').addEventListener('click', () => track('game_site_click', {score: lastScore}));
+// On the website's own /play page (not inside the full-screen overlay, which has its own Close) show a way back.
+if (window.stsExit && window.top === window){ const x = $('#exitLink'); x.href = window.stsExit; x.hidden = false; }
+const muteBtn = $('#mute');
+function toggleMute(){ muted = !muted; muteBtn.textContent = muted ? 'Sound off' : 'Sound on'; if (master) master.gain.value = muted ? 0 : 0.9; }
+muteBtn.addEventListener('click', toggleMute);
+$('#startBtn').addEventListener('click', () => start(false));
+$('#againBtn').addEventListener('click', () => start(false));
+$('#demoBtn').addEventListener('click', () => start(true));
+$('#demoBtn2').addEventListener('click', () => start(true));
+pauseBtn.addEventListener('click', () => state === 'playing' ? pause() : resume());
+$('#resumeBtn').addEventListener('click', resume);
+$('#restartBtn').addEventListener('click', () => start(auto));
+// leaving the tab pauses the game instead of letting it run on
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+window.__sts = {renderOffline, start, get state(){ return state; }, get audio(){ return useAudio; }, get notes(){ return notes.length; }, caps:CAPS.length};
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>

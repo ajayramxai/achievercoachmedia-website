@@ -1,0 +1,14 @@
+# Short, clean links for bios. Each one opens the homepage and tells Google Analytics where the visitor came from.
+/ig      /?utm_source=instagram&utm_medium=bio&utm_campaign=agency         302
+/ajay    /?utm_source=instagram&utm_medium=bio&utm_campaign=ajayram        302
+/xai     /?utm_source=instagram&utm_medium=bio&utm_campaign=ajayxai        302
+/10x     /?utm_source=instagram&utm_medium=bio&utm_campaign=10xachievers   302
+/in      /?utm_source=linkedin&utm_medium=profile&utm_campaign=linkedin    302
+/fb      /?utm_source=facebook&utm_medium=profile&utm_campaign=facebook    302
+/g       /?utm_source=google&utm_medium=business_profile&utm_campaign=gbp  302
+
+# --- resources (generated) ---
+/ai      /resources/?utm_source=instagram&utm_medium=bio&utm_campaign=ajayxai   302
+/r       /resources/?utm_source=instagram&utm_medium=bio&utm_campaign=resources   302
+/r/route    /resources/omniroute-setup/?utm_source=instagram&utm_medium=dm&utm_campaign=route   302
+# --- end resources ---

@@ -1,0 +1,102 @@
+/* achievercoachmedia.com/resources: matches the site (ink, Geist, Instrument Serif), gold accent from the AI reels */
+:root{--ink:#0A0B0E;--card:#14161B;--card2:#1B1E25;--fg:#F2F0EC;--muted:#9097A3;--line:#262A33;--gold:#F2C230;--gold-t:#E0B12A}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--fg);font:17px/1.65 "Geist",system-ui,sans-serif}
+a{color:var(--fg)}
+.rnav{display:flex;gap:22px;align-items:center;max-width:1080px;margin:0 auto;padding:20px 20px 0;font-size:14px}
+.rnav a{text-decoration:none;color:var(--muted)}.rnav a.cur{color:var(--fg)}.rnav .home{color:var(--fg);font-weight:600;margin-right:auto}
+main{max-width:760px;margin:0 auto;padding:40px 20px 70px}
+main.hub{max-width:1080px}
+.back{display:inline-block;margin-bottom:28px;color:var(--muted);text-decoration:none;font-size:14px}.back:hover{color:var(--fg)}
+.kw{display:inline-block;padding:6px 14px;border-radius:20px;background:#1C1A12;color:var(--gold);font:500 13px "Geist Mono",monospace;letter-spacing:.02em}
+h1{font-size:clamp(36px,6.4vw,60px);line-height:1.04;letter-spacing:-.035em;margin:18px 0 12px;font-weight:600}
+h1 em{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-style:italic;color:var(--gold);letter-spacing:0}
+.sub{color:#C9CDD4;font-size:19px;margin:0 0 22px;max-width:640px}
+.sub a{color:var(--gold)}
+.lrow{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px}
+.lg{position:relative;display:inline-block;flex:none;box-shadow:0 0 0 1px #2E323B}  /* dark tiles: their inline shadow is dropped, so this edge keeps them visible on the ink page */
+.meta{color:var(--muted);font-size:14px;margin-bottom:22px}.meta a{color:var(--fg)}
+.btn{display:inline-block;padding:14px 24px;border-radius:30px;background:var(--gold);color:#111;font-weight:700;text-decoration:none;font-size:16px}
+.btn:hover{filter:brightness(1.06)}
+/* guide sections (same blocks as the PDF) */
+.gsec{margin-top:48px;padding-top:30px;border-top:1px solid var(--line)}
+.gsec h2{font-size:28px;letter-spacing:-.02em;margin:0 0 18px;font-weight:600}
+.gsec h3{font-size:21px;margin:26px 0 10px;font-weight:600}
+.gsec p{color:#D3D6DC;margin:0 0 14px}
+.gsec b{color:var(--fg)}
+.tool{display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0 16px}
+.tool .lg{width:56px!important;height:56px!important;border-radius:14px!important}
+.num{font:500 16px "Geist Mono",monospace;color:var(--gold);min-width:0}
+.tt{flex:1;min-width:160px}.tn{font-size:20px;font-weight:700}.tj{color:var(--muted);font-size:15px}
+.url{flex-basis:100%;text-align:center;font:500 14px "Geist Mono",monospace;color:#111;text-decoration:none;padding:10px 14px;border-radius:12px;background:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{list-style:none;counter-reset:s;padding:0;margin:6px 0 16px}
+.steps li{counter-increment:s;position:relative;padding-left:46px;margin-bottom:14px;color:#D3D6DC}
+.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#111;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.bul{list-style:none;padding:0;margin:4px 0 16px}
+.bul li{position:relative;padding-left:24px;margin-bottom:10px;color:#D3D6DC}
+.bul li:before{content:"";position:absolute;left:4px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.bul a{color:var(--gold);text-decoration:none;font-weight:600}
+.code{background:#05060A;border:1px solid var(--line);color:#E6E6E6;border-radius:14px;padding:16px 18px;font:500 14.5px/1.6 "Geist Mono",monospace;white-space:pre-wrap;overflow-x:auto;margin:6px 0 18px}
+code{font-family:"Geist Mono",monospace;font-size:.88em;background:var(--card2);padding:2px 6px;border-radius:6px}
+.note{background:#1C1A12;border-left:4px solid var(--gold);border-radius:12px;padding:14px 18px;margin:8px 0 18px;color:#E9E4D2}
+.note.warn{background:#241415;border-left-color:#E5484D;color:#F1D9D9}
+.pr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.ph{display:inline-block;font:600 14px "Geist Mono",monospace;background:var(--gold);color:#111;padding:3px 10px;border-radius:8px}
+.pw{display:inline-block;margin-left:8px;color:var(--muted);font-size:14px;font-weight:600}
+.pt{margin-top:8px;color:#D3D6DC}
+.tier{display:grid;grid-template-columns:110px 1fr 1fr 1.1fr;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 12px;margin-bottom:12px}
+.tcat{font-weight:700}
+.tc{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;opacity:.6;text-align:center}
+.tc .lg{width:48px!important;height:48px!important;border-radius:12px!important}
+.tc.gr{opacity:1;font-weight:700}.tc.gr .lg{width:56px!important;height:56px!important;box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(242,194,48,.5)!important}
+.twhy{grid-column:1/-1;color:#D3D6DC;text-align:center;font-size:15px;border-top:1px solid var(--line);padding-top:10px}
+.chk{color:var(--muted);font:500 12.5px "Geist Mono",monospace;margin-top:40px}
+.more{display:inline-block;margin:10px 0 0;color:var(--gold);text-decoration:none;font-weight:600}
+/* hub */
+/* hub search + topic chips (sticky so it stays reachable in a long list) */
+.find{position:sticky;top:0;z-index:5;background:var(--ink);padding:14px 0 10px;margin-top:22px}
+.sbox{display:flex;align-items:center;gap:10px;height:54px;padding:0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--muted);cursor:text}
+.sbox:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,194,48,.15)}
+.sbox svg{flex:none}
+.sbox input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:17px}
+.sbox input::placeholder{color:#6B717C}
+.sbox input::-webkit-search-cancel-button{filter:invert(.7)}
+.sbox kbd{font:500 12px "Geist Mono",monospace;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:500 14px "Geist",system-ui,sans-serif;color:#C9CDD4;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:7px 14px;cursor:pointer}
+.chip:hover{border-color:#3a3f4a;color:var(--fg)}
+.chip i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#111;font-weight:600}.chip.on i{color:#6b5410}
+.count{color:var(--muted);font-size:14px;margin:4px 0 0}
+.empty{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:40px 20px;border:1px dashed var(--line);border-radius:18px;margin:14px 0;color:var(--muted)}
+.empty b{color:var(--fg);font-size:18px}.empty a{color:var(--gold)}
+.empty[hidden],.card[hidden],.moreb[hidden]{display:none}
+.moreb{display:block;margin:8px auto 0;padding:12px 22px;border-radius:30px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 15px "Geist",system-ui,sans-serif;cursor:pointer}
+.ck em{font-style:normal;color:var(--muted);margin-left:8px}
+/* topic tags on a guide page */
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 22px}
+.tags a{font-size:13px;color:#C9CDD4;text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:4px 12px}
+.tags a:hover{border-color:var(--gold);color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin:14px 0 10px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:#3a3f4a}
+.card img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#1a1c22}
+.cb{display:flex;flex-direction:column;gap:6px;padding:14px 16px 18px}
+.ck{font:500 12px "Geist Mono",monospace;color:var(--gold)}
+.cb b{font-size:18px;line-height:1.25;letter-spacing:-.01em}
+.cd{color:var(--muted);font-size:14px;line-height:1.5}
+.go{color:var(--fg);font-size:14px;font-weight:600;margin-top:4px}
+/* agency CTA + footer */
+.cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:56px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,#14161B,#17150E)}
+.cta div{display:flex;flex-direction:column}.cta b{font-size:18px}.cta span{color:var(--muted);font-size:15px}
+.rfoot{max-width:1080px;margin:0 auto;padding:26px 20px 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:var(--muted);font-size:13px}
+.rfoot a{color:var(--muted)}
+@media (max-width:560px){
+  body{font-size:16px}.sub{font-size:17px}
+  .tier{grid-template-columns:1fr 1fr 1fr}.tcat{grid-column:1/-1}
+  .sbox kbd{display:none}
+  .chips{flex-wrap:nowrap;margin-right:-20px;padding-right:20px}  /* one swipeable row on phones */
+  .lrow .lg{width:52px!important;height:52px!important;border-radius:14px!important}
+}
